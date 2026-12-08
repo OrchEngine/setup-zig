@@ -1,0 +1,37 @@
+name: Setup Zig
+description: Install a verified Zig compiler and add it to PATH
+author: OrchEngine
+
+inputs:
+  version:
+    description: >-
+      Zig version to install: an exact release (e.g. "0.17.1"), an exact
+      nightly build (e.g. "0.17.0-dev.1465+8b2d0ce21"), "master" for the
+      latest nightly build, or "latest" for the latest release. Left empty,
+      the version is read from `minimum_zig_version` in build.zig.zon,
+      falling back to "latest".
+    required: false
+    default: ""
+  mirror:
+    description: >-
+      Base URL of a single download mirror to try before ziglang.org,
+      e.g. "https://pkg.machengine.org/zig". Must use https and must not be
+      ziglang.org itself.
+    required: false
+    default: ""
+
+outputs:
+  version:
+    description: The installed Zig version
+  zig-path:
+    description: The absolute path to the Zig executable
+  cache-hit:
+    description: Whether Zig was reused from the runner tool cache
+
+runs:
+  using: node24
+  main: main.mjs
+
+branding:
+  icon: terminal
+  color: gray-dark
