@@ -16,7 +16,7 @@ steps:
 
 | Input | Description |
 | --- | --- |
-| `version` | Exact release (`0.17.1`), exact nightly build (`0.17.0-dev.1465+8b2d0ce21`), `master` for the latest nightly, or `latest` for the latest release. When empty, the version is read from `minimum_zig_version` in `build.zig.zon`, falling back to `latest`. |
+| `version` | Exact release (`0.17.1`), the current nightly build addressed by its exact version string (`0.17.0-dev.1465+8b2d0ce21`), `master` for the latest nightly, or `latest` for the latest release. When empty, the version is read from `minimum_zig_version` in `build.zig.zon`, falling back to `latest`. Older nightly builds are not resolved, because only the current nightly appears in Zig's download index. |
 | `mirror` | Base URL of one download mirror to try before ziglang.org (https only; must not be ziglang.org). |
 
 ## Outputs

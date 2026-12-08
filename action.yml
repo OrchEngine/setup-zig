@@ -5,9 +5,10 @@ author: OrchEngine
 inputs:
   version:
     description: >-
-      Zig version to install: an exact release (e.g. "0.17.1"), an exact
-      nightly build (e.g. "0.17.0-dev.1465+8b2d0ce21"), "master" for the
-      latest nightly build, or "latest" for the latest release. Left empty,
+      Zig version to install: an exact release (e.g. "0.17.1"), the current
+      nightly build addressed by its exact version string (e.g.
+      "0.17.0-dev.1465+8b2d0ce21"), "master" for the latest nightly build,
+      or "latest" for the latest release. Left empty,
       the version is read from `minimum_zig_version` in build.zig.zon,
       falling back to "latest".
     required: false
