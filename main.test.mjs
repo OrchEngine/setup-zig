@@ -18,6 +18,8 @@ import {
   pickArtifact,
   resolveRelease,
   sha256File,
+  singleMirrorCandidates,
+  validateMirrorBase,
   verifyArchive,
 } from "./main.mjs";
 
@@ -96,6 +98,25 @@ test("rejects artifacts with unusable sizes", () => {
     "x86_64-linux": { tarball: "https://x.test/z.tar.xz", shasum: "a", size: "lots" },
   };
   assert.throws(() => pickArtifact(entry, "0.17.1", "x86_64-linux"), /invalid size/);
+});
+
+test("mirror input is exclusive: no ziglang.org candidate is ever produced", () => {
+  const official =
+    "https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz";
+  const candidates = singleMirrorCandidates("https://pkg.hexops.org/zig/", official);
+  assert.equal(candidates.length, 1);
+  const url = new URL(candidates[0].url);
+  assert.equal(url.origin, "https://pkg.hexops.org");
+  assert.equal(url.pathname, "/zig/zig-x86_64-linux-0.17.1.tar.xz");
+  assert.equal(url.searchParams.get("source"), "github-orchengine-setup-zig");
+  assert.ok(candidates.every((c) => new URL(c.url).hostname !== "ziglang.org"));
+});
+
+test("mirror base must be https, not ziglang.org, and loses trailing slashes", () => {
+  assert.equal(validateMirrorBase("https://pkg.hexops.org/zig///"), "https://pkg.hexops.org/zig");
+  assert.throws(() => validateMirrorBase("http://pkg.hexops.org/zig"), /must use https/);
+  assert.throws(() => validateMirrorBase("https://ziglang.org/download"), /must not be ziglang.org/);
+  assert.throws(() => validateMirrorBase("https://ZIGLANG.org/download"), /must not be ziglang.org/);
 });
 
 test("candidate list caps mirrors, forces https and keeps the official URL last", () => {

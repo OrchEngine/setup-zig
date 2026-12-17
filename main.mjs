@@ -287,8 +287,8 @@ async function fetchText(url, timeoutMs, maxBytes) {
   return Buffer.concat(parts).toString("utf8");
 }
 
-export async function fetchIndex() {
-  const text = await fetchText(INDEX_URL, SMALL_FETCH_TIMEOUT_MS, INDEX_MAX_BYTES);
+export async function fetchIndex(indexUrl = INDEX_URL) {
+  const text = await fetchText(indexUrl, SMALL_FETCH_TIMEOUT_MS, INDEX_MAX_BYTES);
   try {
     return JSON.parse(text);
   } catch (error) {
@@ -332,7 +332,10 @@ export function buildCandidates(officialUrl, mirrorText, random = Math.random) {
   return candidates;
 }
 
-function singleMirrorCandidates(mirrorBase, officialUrl) {
+// The mirror input is exclusive: when set, neither the index nor the archive
+// is requested from ziglang.org. The minisign check still authenticates the
+// archive, so a mirror cannot substitute a different build.
+export function validateMirrorBase(mirrorBase) {
   const base = new URL(mirrorBase);
   if (base.protocol !== "https:") {
     throw new Error(`mirror must use https: ${mirrorBase}`);
@@ -340,13 +343,14 @@ function singleMirrorCandidates(mirrorBase, officialUrl) {
   if (base.hostname === "ziglang.org") {
     throw new Error("mirror must not be ziglang.org; leave the mirror input empty to use it");
   }
+  return mirrorBase.replace(/\/+$/, "");
+}
+
+export function singleMirrorCandidates(mirrorBase, officialUrl) {
   const fileName = path.posix.basename(new URL(officialUrl).pathname);
-  const url = new URL(`${mirrorBase.replace(/\/+$/, "")}/${fileName}`);
+  const url = new URL(`${validateMirrorBase(mirrorBase)}/${fileName}`);
   url.searchParams.set("source", SOURCE_TAG);
-  return [
-    { url: url.href, timeoutMs: MIRROR_TIMEOUT_MS },
-    { url: officialUrl, timeoutMs: OFFICIAL_TIMEOUT_MS },
-  ];
+  return [{ url: url.href, timeoutMs: MIRROR_TIMEOUT_MS }];
 }
 
 async function candidateList(officialUrl) {
@@ -872,7 +876,11 @@ export async function setup() {
   }
 
   enableProxyFromEnv();
-  const index = await fetchIndex();
+  const mirrorInput = readInput("mirror");
+  const indexUrl = mirrorInput
+    ? `${validateMirrorBase(mirrorInput)}/index.json`
+    : INDEX_URL;
+  const index = await fetchIndex(indexUrl);
   const { entry, version } = resolveRelease(index, wanted);
   const artifact = pickArtifact(entry, wanted, target);
   const installDir = path.join(toolCache, "zig", version, target);

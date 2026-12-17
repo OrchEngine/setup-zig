@@ -17,7 +17,7 @@ steps:
 | Input | Description |
 | --- | --- |
 | `version` | Exact release (`0.17.1`), the current nightly build addressed by its exact version string (`0.17.0-dev.1465+8b2d0ce21`), `master` for the latest nightly, or `latest` for the latest release. When empty, the version is read from `minimum_zig_version` in `build.zig.zon`, falling back to `latest`. Older nightly builds are not resolved, because only the current nightly appears in Zig's download index. |
-| `mirror` | Base URL of one download mirror to try before ziglang.org (https only; must not be ziglang.org). |
+| `mirror` | Base URL of one Zig mirror (https only; must not be ziglang.org). When set, the download index and the archive are fetched only from this mirror and ziglang.org is never contacted. |
 
 ## Outputs
 
@@ -29,10 +29,12 @@ steps:
 
 ## How it works
 
-- The requested version is resolved against Zig's official download index
-  (`https://ziglang.org/download/index.json`).
-- The archive is downloaded from up to three shuffled community mirrors,
-  falling back to ziglang.org. Each attempt is size-limited to the exact
+- The requested version is resolved against Zig's download index
+  (`https://ziglang.org/download/index.json`, or `<mirror>/index.json` when
+  `mirror` is set).
+- Without `mirror`, the archive is downloaded from up to three shuffled
+  community mirrors, falling back to ziglang.org. With `mirror`, it is
+  downloaded from that mirror only. Each attempt is size-limited to the exact
   byte count published in the index.
 - Before use, the archive must pass three checks: exact byte size,
   SHA-256 against the index, and Zig's minisign signature (including the
