@@ -15,8 +15,9 @@ inputs:
     default: ""
   mirror:
     description: >-
-      Base URL of a single download mirror to try before ziglang.org,
-      e.g. "https://pkg.machengine.org/zig". Must use https and must not be
+      Base URL of a single Zig mirror, e.g. "https://pkg.hexops.org/zig".
+      When set, the download index and archive come only from this mirror
+      and ziglang.org is never contacted. Must use https and must not be
       ziglang.org itself.
     required: false
     default: ""
